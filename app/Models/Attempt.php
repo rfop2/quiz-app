@@ -7,8 +7,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
-#[Fillable(['user_id', 'quiz_id', 'status', 'score', 'notification_status'])]
+#[Fillable([
+    'user_id',
+    'quiz_id',
+    'status',
+    'score',
+    'notification_status',
+    'notification_error',
+    'notification_sent_at',
+])]
 class Attempt extends Model
 {
     use HasFactory;
@@ -16,6 +25,12 @@ class Attempt extends Model
     public const string STATUS_IN_PROGRESS = 'in_progress';
 
     public const string STATUS_FINISHED = 'finished';
+
+    public const string NOTIFICATION_PENDING = 'pending';
+
+    public const string NOTIFICATION_SENT = 'sent';
+
+    public const string NOTIFICATION_FAILED = 'failed';
 
     public function user(): BelongsTo
     {
@@ -32,6 +47,11 @@ class Attempt extends Model
         return $this->hasMany(AttemptAnswer::class);
     }
 
+    public function notificationDelivery(): HasOne
+    {
+        return $this->hasOne(NotificationDelivery::class);
+    }
+
     /**
      * Get the attributes that should be cast.
      *
@@ -41,7 +61,7 @@ class Attempt extends Model
     {
         return [
             'score' => 'decimal:2',
-            'notification_status' => 'boolean',
+            'notification_sent_at' => 'datetime',
         ];
     }
 }

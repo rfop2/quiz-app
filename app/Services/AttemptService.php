@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Jobs\SendAttemptResultNotification;
 use App\Models\Attempt;
 use App\Models\Quiz;
 use Illuminate\Support\Facades\DB;
@@ -17,7 +18,7 @@ class AttemptService
             'user_id' => $userId,
             'status' => Attempt::STATUS_IN_PROGRESS,
             'score' => 0,
-            'notification_status' => false,
+            'notification_status' => Attempt::NOTIFICATION_PENDING,
         ]);
     }
 
@@ -56,9 +57,18 @@ class AttemptService
             $lockedAttempt->update([
                 'status' => Attempt::STATUS_FINISHED,
                 'score' => $result['percentage'],
+                'notification_status' => Attempt::NOTIFICATION_PENDING,
+                'notification_error' => null,
+                'notification_sent_at' => null,
             ]);
 
-            $result['attempt'] = $lockedAttempt->refresh();
+            $completedAttempt = $lockedAttempt->refresh()->loadMissing(['user', 'quiz']);
+            $result['attempt'] = $completedAttempt;
+
+            SendAttemptResultNotification::dispatch(
+                $completedAttempt->id,
+                $this->notificationPayload($completedAttempt, $result),
+            )->afterCommit();
 
             return $result;
         }, attempts: 3);
@@ -88,5 +98,37 @@ class AttemptService
         }
 
         return $this->scoringService->calculate($attempt);
+    }
+
+    /**
+     * @param  array{
+     *     total_correct: int,
+     *     total_questions: int,
+     *     percentage: float,
+     *     message: string
+     * }  $result
+     * @return array{
+     *     user_name: string,
+     *     user_email: string,
+     *     quiz_title: string,
+     *     correct_answers: int,
+     *     total_questions: int,
+     *     percentage_score: float,
+     *     performance_message: string,
+     *     completed_at: string
+     * }
+     */
+    private function notificationPayload(Attempt $attempt, array $result): array
+    {
+        return [
+            'user_name' => $attempt->user->name,
+            'user_email' => $attempt->user->email,
+            'quiz_title' => $attempt->quiz->title,
+            'correct_answers' => $result['total_correct'],
+            'total_questions' => $result['total_questions'],
+            'percentage_score' => $result['percentage'],
+            'performance_message' => $result['message'],
+            'completed_at' => $attempt->updated_at->toIso8601String(),
+        ];
     }
 }

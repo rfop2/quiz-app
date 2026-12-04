@@ -145,7 +145,7 @@ class AttemptApiTest extends TestCase
             'user_id' => User::factory()->create()->id,
             'status' => Attempt::STATUS_IN_PROGRESS,
             'score' => 0,
-            'notification_status' => false,
+            'notification_status' => Attempt::NOTIFICATION_PENDING,
         ]);
         $answers = [];
 

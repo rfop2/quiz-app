@@ -25,6 +25,8 @@ class AttemptHistoryResource extends JsonResource
             'score' => $this->status === Attempt::STATUS_FINISHED
                 ? (float) $this->score
                 : null,
+            'notification_status' => $this->notification_status,
+            'notification_error' => $this->notification_error,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ];

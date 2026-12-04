@@ -20,6 +20,7 @@ class AttemptResource extends JsonResource
             'quiz_id' => $this->quiz_id,
             'status' => $this->status,
             'score' => (float) $this->score,
+            'notification_status' => $this->notification_status,
             'created_at' => $this->created_at,
         ];
     }
