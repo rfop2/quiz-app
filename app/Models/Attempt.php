@@ -40,7 +40,7 @@ class Attempt extends Model
     protected function casts(): array
     {
         return [
-            'score' => 'integer',
+            'score' => 'decimal:2',
             'notification_status' => 'boolean',
         ];
     }
