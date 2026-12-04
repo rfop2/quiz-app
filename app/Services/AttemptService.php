@@ -5,6 +5,7 @@ namespace App\Services;
 use App\Models\Attempt;
 use App\Models\Quiz;
 use Illuminate\Support\Facades\DB;
+use Symfony\Component\HttpKernel\Exception\ConflictHttpException;
 
 class AttemptService
 {
@@ -61,5 +62,31 @@ class AttemptService
 
             return $result;
         }, attempts: 3);
+    }
+
+    /**
+     * @return array{
+     *     attempt: Attempt,
+     *     total_correct: int,
+     *     total_questions: int,
+     *     percentage: float,
+     *     message: string,
+     *     questions: list<array{
+     *         question_id: int,
+     *         question: string,
+     *         selected_option: array{id: int, text: string, description: string|null},
+     *         is_correct: bool,
+     *         correct_option: array{id: int, text: string, description: string|null},
+     *         explanation: string|null
+     *     }>
+     * }
+     */
+    public function getCompletedAttemptResult(Attempt $attempt): array
+    {
+        if ($attempt->status !== Attempt::STATUS_FINISHED) {
+            throw new ConflictHttpException('Results are not available until the attempt is finished.');
+        }
+
+        return $this->scoringService->calculate($attempt);
     }
 }

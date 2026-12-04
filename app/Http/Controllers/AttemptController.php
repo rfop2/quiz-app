@@ -34,4 +34,11 @@ class AttemptController extends Controller
             $this->attemptService->submitAttempt($attempt, $request->validated('answers')),
         );
     }
+
+    public function show(Attempt $attempt): AttemptResultResource
+    {
+        return new AttemptResultResource(
+            $this->attemptService->getCompletedAttemptResult($attempt),
+        );
+    }
 }
